@@ -22,7 +22,15 @@ set(CMAKE_CXX_STANDARD 14)
 # python
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../lib/python/${ARCH}) # .so .dylib
 
-add_subdirectory(third-party/pybind11)
+# The bundled pybind11 (v2.6.0) does not support Python 3.11+ (PyFrameObject became opaque).
+# Use FetchContent to pull a compatible version (v2.13.1+).
+include(FetchContent)
+FetchContent_Declare(
+    pybind11
+    GIT_REPOSITORY https://github.com/pybind/pybind11.git
+    GIT_TAG        v2.13.1
+)
+FetchContent_MakeAvailable(pybind11)
 
 pybind11_add_module(robot_interface python_interface.cpp)
 target_link_libraries(robot_interface ${EXTRA_LIBS} unitree_legged_sdk)
